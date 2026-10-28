@@ -54,6 +54,14 @@ type Series = {
     values: [number, number][]
 }
 
+// The time hook emits every 20 ticks. Use the same granularity for the empty
+// tail of each chart so tiny time changes do not move the plotted endpoint.
+const CHART_TIME_STEP = 20
+
+const chartTime = (time: number) => Math.floor(time / CHART_TIME_STEP) * CHART_TIME_STEP
+
+const seriesKey = (series: Series[]) => JSON.stringify(series)
+
 // Constants
 const GENERAL_STATISTICS_LABELS: GeneralStatisticsType[] = ['land', 'production', 'workers', 'houses', 'goods', 'coins', 'military', 'killedEnemies']
 
@@ -825,18 +833,18 @@ const Statistics: React.FC<StatisticsProps> = ({ nation, playerId, onRaise, onCl
 }
 
 const MerchandiseGraph = ({ statistics, selectedMerchandise, time }: MerchandiseGraphProps) => {
-    const latest = Math.max(time, statistics.currentTime)
+    const latest = chartTime(Math.max(time, statistics.currentTime))
+    const series = selectedMerchandise.map(merchandise => ({
+        name: merchandise,
+        values: statistics.merchandise[merchandise] ?? []
+    }))
+    const dataKey = seriesKey(series)
 
     // Memos
     const chartData = useMemo(() => {
-        return buildChartData(
-            selectedMerchandise.map(merchandise => ({
-                name: merchandise,
-                values: statistics.merchandise[merchandise] ?? []
-            })),
-            latest
-        )
-    }, [statistics, selectedMerchandise, latest])
+        return buildChartData(series, latest)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [dataKey, latest])
 
     // Rendering
     return (
@@ -879,15 +887,15 @@ const MerchandiseGraph = ({ statistics, selectedMerchandise, time }: Merchandise
 
 const BuildingStatisticsGraph = ({ statistics, buildingType, selectedPlayers, setHover }: BuildingStatisticsGraphProps) => {
     const selectedPlayerStatistics = getSelectedPlayers(statistics, selectedPlayers)
+    const series = selectedPlayerStatistics.map(player => ({
+        name: `Player ${player.id}`,
+        values: player.buildingStatistics[buildingType] ?? []
+    }))
+    const dataKey = seriesKey(series)
+    const latest = chartTime(statistics.currentTime)
 
     // Collect all unique timestamps and sort them
-    const chartData = useMemo(() => buildChartData(
-        selectedPlayerStatistics.map(player => ({
-            name: `Player ${player.id}`,
-            values: player.buildingStatistics[buildingType] ?? []
-        })),
-        statistics.currentTime
-    ), [statistics, buildingType, selectedPlayers])
+    const chartData = useMemo(() => buildChartData(series, latest), [dataKey, latest])
 
     return (
         <ResponsiveContainer width='100%' height={400}>
@@ -945,17 +953,17 @@ const BuildingStatisticsGraph = ({ statistics, buildingType, selectedPlayers, se
 
 const GeneralStatisticsGraph = ({ statistics, statType, selectedPlayers: selectedPlayerIds, time, setHover }: GeneralStatisticsGraphProps) => {
     const selectedPlayerStatistics = getSelectedPlayers(statistics, selectedPlayerIds)
+    const series = selectedPlayerStatistics.map(player => ({
+        name: `Player ${player.id}`,
+        values: player.general[statType] ?? []
+    }))
+    const dataKey = seriesKey(series)
+    const latest = chartTime(Math.max(time, statistics.currentTime))
 
     // Collect all unique timestamps where selected players have data for the current stat type
     const chartData = useMemo(() => {
-        return buildChartData(
-            selectedPlayerStatistics.map(player => ({
-                name: `Player ${player.id}`,
-                values: player.general[statType] ?? []
-            })),
-            statistics.currentTime
-        )
-    }, [statistics, statType, selectedPlayerIds])
+        return buildChartData(series, latest)
+    }, [dataKey, latest])
 
     return (
         <ResponsiveContainer width='100%' height={400}>

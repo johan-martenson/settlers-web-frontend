@@ -21,7 +21,7 @@ type DialogTypingProps<T> = {
     inputValue: string | undefined
     matches: CommandMatch<T>[]
     available?: Map<string, GenericCommand<T>>
-    setHover: React.Dispatch<React.SetStateAction<string | undefined>>
+    setHover?: React.Dispatch<React.SetStateAction<string | undefined>>
 }
 
 type NoMatchProps = {
@@ -135,8 +135,8 @@ function DialogTyping<T>({ inputValue, matches, available, setHover }: DialogTyp
             <KeyboardRegular
                 fontSize={30}
                 onClick={toggleShowAlternativeMatches}
-                onMouseEnter={() => setHover('Toggle typing control views')}
-                onMouseLeave={() => setHover(undefined)}
+                onMouseEnter={() => setHover && setHover('Toggle typing control views')}
+                onMouseLeave={() => setHover && setHover(undefined)}
             />
 
             <div className='typing-list'>

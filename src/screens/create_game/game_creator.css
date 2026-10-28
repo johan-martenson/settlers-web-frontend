@@ -88,7 +88,7 @@
     align-items: stretch;
     gap: 10px;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden;
 }
 
 #chat-title {
@@ -141,4 +141,46 @@
     bottom: 1em;
     right: 5em;
     width: 20em;
+}
+
+#game-creation-screen #options,
+#game-creation-screen #players,
+#game-creation-screen #chat,
+#game-creation-screen .map-list,
+#game-creation-screen .chat-log {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+#game-creation-screen #options::-webkit-scrollbar,
+#game-creation-screen #players::-webkit-scrollbar,
+#game-creation-screen #chat::-webkit-scrollbar,
+#game-creation-screen .map-list::-webkit-scrollbar,
+#game-creation-screen .chat-log::-webkit-scrollbar {
+    width: 6px;
+}
+
+#game-creation-screen #options::-webkit-scrollbar-track,
+#game-creation-screen #players::-webkit-scrollbar-track,
+#game-creation-screen #chat::-webkit-scrollbar-track,
+#game-creation-screen .map-list::-webkit-scrollbar-track,
+#game-creation-screen .chat-log::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#game-creation-screen #options::-webkit-scrollbar-thumb,
+#game-creation-screen #players::-webkit-scrollbar-thumb,
+#game-creation-screen #chat::-webkit-scrollbar-thumb,
+#game-creation-screen .map-list::-webkit-scrollbar-thumb,
+#game-creation-screen .chat-log::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+}
+
+#game-creation-screen #options::-webkit-scrollbar-thumb:hover,
+#game-creation-screen #players::-webkit-scrollbar-thumb:hover,
+#game-creation-screen #chat::-webkit-scrollbar-thumb:hover,
+#game-creation-screen .map-list::-webkit-scrollbar-thumb:hover,
+#game-creation-screen .chat-log::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
 }

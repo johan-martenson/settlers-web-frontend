@@ -224,6 +224,8 @@ export type UiIconType = 'GRAY_BACKGROUND'
 | 'LOGO_GERMAN'
 | 'LOGO_ENGLISH'
 | 'X_CLOSE'
+| 'PLAY'
+| 'PAUSE'
 
 type WorkerIconProps = {
     worker: WorkerType

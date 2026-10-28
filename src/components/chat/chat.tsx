@@ -96,14 +96,15 @@ function ChatBox({ playerId, roomId }: ChatBoxProps) {
     return (
         <div className='chat-box'>
             <ItemContainer
+                className='chat-log'
                 style={{
                     display: 'flex',
                     flexWrap: 'nowrap',
                     flexDirection: 'column',
                     justifyContent: 'flex-start',
                     alignItems: 'flex-start',
-                    maxHeight: '25em',
-                    overflowY: 'scroll',
+                    minHeight: 0,
+                    overflowY: 'auto',
                     overflowX: 'hidden'
                 }}
             >

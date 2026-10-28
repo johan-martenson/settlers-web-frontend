@@ -54,7 +54,7 @@ const MapList = ({
 
     // Rendering
     return (
-        <div>
+        <div className='map-list-content'>
             <div>
                 {`${matches.length} of ${maps.length}`}
             </div>

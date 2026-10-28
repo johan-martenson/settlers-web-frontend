@@ -5,11 +5,19 @@
     align-items: center;
 }
 
+.map-list-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
 
 .map-list {
     overflow-y: scroll;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    height: 60vh;
+    flex: 1;
+    min-height: 0;
+    height: 0;
 }

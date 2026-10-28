@@ -1312,6 +1312,8 @@ function removeStatisticsListener(listener: StatisticsListener): void {
  */
 function removeChatMessagesListener(listener: ChatListener): void {
     chatListeners.delete(listener)
+
+    // TODO: tell the backend to stop listening for the chat messages
 }
 
 /**
@@ -2086,6 +2088,9 @@ function startTimers(): void {
  * @param {ChatMessage} chatMessage - The chat message to load.
  */
 function loadChatMessage(chatMessage: ChatMessage): void {
+    console.log('GOT CHAT MESSAGE: ' + JSON.stringify(chatMessage))
+    console.log(chatListeners)
+
     api.chatRoomMessages.push(chatMessage)
 
     chatListeners.forEach(listener => {

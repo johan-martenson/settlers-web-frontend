@@ -19,11 +19,14 @@ function useSoundEffects({ immediateStateRef }: UseSoundEffectsProps): void {
 
         sfx.startEffects(immediateStateRef.current)
 
+        sfx.startAmbientSounds(immediateStateRef)
+
         return () => {
             if (PlayLogConfig.sound) {
                 console.log('Play (sound): Stopping sound effects')
             }
 
+            sfx.stopAmbientSounds()
             sfx.stopEffects()
         }
     }, [immediateStateRef])

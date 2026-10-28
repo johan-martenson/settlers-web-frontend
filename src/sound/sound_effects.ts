@@ -3,7 +3,9 @@ import { Action, HouseId, Point } from "../api/types"
 import { api } from "../api/ws-api"
 import { Sound } from "./utils"
 import { screenPointToGamePointNoHeightAdjustment } from "../utils/utils"
-import { View } from "../render/game-render"
+import { startPlayingAmbientSounds, stopPlayingAmbientSounds } from "./ambient-sounds"
+import { ImmediateState } from "../screens/play/types"
+import { MutableRefObject } from "react"
 
 // Types
 export type SoundEffect =
@@ -16,6 +18,14 @@ export type SoundEffect =
     | 'GEOLOGIST_FINDING'
     | 'GEOLOGIST_DIGGING'
     | 'FALLING_TREE'
+    | 'TREE_RUSTLE_1'
+    | 'TREE_RUSTLE_2'
+    | 'TREE_RUSTLE_3'
+    | 'BIRD_CHIRPING_1'
+    | 'BIRD_CHIRPING_2'
+    | 'BIRD_CHIRPING_3'
+    | 'BIRD_CHIRPING_4'
+    | 'BIRD_CHIRPING_5'
 
 type SoundEffectsState = 'NOT_SUBSCRIBED' | 'RUNNING' | 'STOPPED'
 
@@ -63,6 +73,14 @@ SOUND_INSTANCES.set('GEOLOGIST_FINDING', new Sound("assets/audio/geologist-findi
 SOUND_INSTANCES.set('GEOLOGIST_DIGGING', new Sound("assets/audio/geologist-digging-1.wave"))
 SOUND_INSTANCES.set('FALLING_TREE', new Sound('assets/audio/falling-tree.wave'))
 SOUND_INSTANCES.set('STANDING_HAMMERING_HOUSE', new Sound('assets/audio/builder-standing-hammering.wave'))
+SOUND_INSTANCES.set('TREE_RUSTLE_1', new Sound('assets/audio/tree-rustling-1.wave'))
+SOUND_INSTANCES.set('TREE_RUSTLE_2', new Sound('assets/audio/tree-rustling-2.wave'))
+SOUND_INSTANCES.set('TREE_RUSTLE_3', new Sound('assets/audio/tree-rustling-3.wave'))
+SOUND_INSTANCES.set('BIRD_CHIRPING_1', new Sound('assets/audio/bird-chirping-1.wave'))
+SOUND_INSTANCES.set('BIRD_CHIRPING_2', new Sound('assets/audio/bird-chirping-2.wave'))
+SOUND_INSTANCES.set('BIRD_CHIRPING_3', new Sound('assets/audio/bird-chirping-3.wave'))
+SOUND_INSTANCES.set('BIRD_CHIRPING_4', new Sound('assets/audio/bird-chirping-4.wave'))
+SOUND_INSTANCES.set('BIRD_CHIRPING_5', new Sound('assets/audio/bird-chirping-5.wave'))
 
 const SOUND_EFFECTS = new Map<Action, SoundEffectInformation>()
 
@@ -80,14 +98,15 @@ const sfx = {
     play,
     startEffects,
     stopEffects,
-    setSoundEffectsVolume
+    setSoundEffectsVolume,
+    startAmbientSounds
 }
 
 // State
 let soundEffectsState: SoundEffectsState = 'NOT_SUBSCRIBED'
 let visibility: Visibility = { left: 0, right: 0, top: 0, bottom: 0 }
 let soundEffectsTimer: ReturnType<typeof setInterval> | undefined
-let view: View | undefined
+let view: MutableRefObject<ImmediateState> | undefined
 
 const ongoingEffects = new Map<string, OngoingEffect>()
 
@@ -124,9 +143,7 @@ function stopEffects(): void {
     clearInterval(soundEffectsTimer)
 
     api.removeActionsListener(actionsListener)
-
     api.removeBurningHousesListener(burningHouseListener)
-
     api.removeMessagesListener(messagesListener)
 }
 
@@ -184,7 +201,31 @@ const messagesListener = () => {
     play('NEW-MESSAGE')
 }
 
-function startEffects(viewToSet: View): void {
+function startAmbientSounds(viewToSet: MutableRefObject<ImmediateState>): void {
+    if (SoundEffectsLogConfig.lifecycle) {
+        console.log('Sound effects (lifecycle): starting ambient sounds')
+    }
+
+    view = viewToSet
+
+    startPlayingAmbientSounds(view, (soundType: SoundEffect) => {
+        if (SoundEffectsLogConfig.playback) {
+            console.log(`Sound effects (playback): play ambient sound "${soundType}"`)
+        }
+
+        play(soundType)
+    })
+}
+
+function stopAmbientSounds(): void {
+    if (SoundEffectsLogConfig.lifecycle) {
+        console.log('Sound effects (lifecycle): stopping ambient sounds')
+    }
+
+    stopPlayingAmbientSounds()
+}
+
+function startEffects(viewToSet: MutableRefObject<ImmediateState>): void {
     if (soundEffectsState === 'RUNNING') {
         if (SoundEffectsLogConfig.lifecycle) {
             console.log('Sound effects (lifecycle): already running')
@@ -214,10 +255,10 @@ function startEffects(viewToSet: View): void {
             return
         }
 
-        const upperLeftGamePoint = screenPointToGamePointNoHeightAdjustment({ x: 0, y: 0 }, view)
+        const upperLeftGamePoint = screenPointToGamePointNoHeightAdjustment({ x: 0, y: 0 }, view.current)
         const lowerRightGamePoint = screenPointToGamePointNoHeightAdjustment(
-            { x: view.screenSize.width, y: view.screenSize.height },
-            view
+            { x: view.current.screenSize.width, y: view.current.screenSize.height },
+            view.current
         )
 
         visibility = {

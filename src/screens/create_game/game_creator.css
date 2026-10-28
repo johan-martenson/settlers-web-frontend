@@ -4,10 +4,11 @@
     left: 0;
     right: 0;
     bottom: 0;
+    box-sizing: border-box;
     display: grid;
     padding: 20px;
     grid-template-columns: 20em 0.7fr 1.3fr 25em;
-    grid-template-rows: 1fr 1fr 1fr 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
     gap: 20px 50px;
     grid-template-areas:
         "title title title title"
@@ -42,6 +43,8 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 #players-title {
@@ -62,6 +65,8 @@
     flex-direction: column;
     justify-content: space-between;
     gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 #map-title {
@@ -82,6 +87,8 @@
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 #chat-title {
@@ -98,6 +105,8 @@
 
 #chat {
     grid-area: chat;
+    min-height: 0;
+    overflow: auto;
 }
 
 #start-or-cancel {
@@ -106,6 +115,7 @@
     flex-direction: row;
     justify-content: center;
     gap: 10px;
+    align-self: end;
 }
 
 #worker-animation {

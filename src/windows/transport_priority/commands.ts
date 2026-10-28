@@ -12,6 +12,7 @@ function makeTransportCommands(): Map<string, GenericCommand<TransportCategory>>
 
         commands.set(`Set ${categoryName} priority`, {
             type: 'NUMBER',
+            requireCommandPrefix: true,
             parameterName: 'priority',
             min: 0,
             max: TRANSPORT_CATEGORIES.size - 1,
@@ -23,6 +24,7 @@ function makeTransportCommands(): Map<string, GenericCommand<TransportCategory>>
 
         commands.set('Set max priority', {
             type: 'ENUM',
+            requireCommandPrefix: true,
             values: Array.from(TRANSPORT_CATEGORIES),
             action: (_current: TransportCategory, category: string) => {
                 api.setTransportPriorityForMaterial(category as TransportCategory, TRANSPORT_CATEGORIES.size - 1)
@@ -31,6 +33,7 @@ function makeTransportCommands(): Map<string, GenericCommand<TransportCategory>>
 
         commands.set('Set min priority', {
             type: 'ENUM',
+            requireCommandPrefix: true,
             values: Array.from(TRANSPORT_CATEGORIES),
             action: (_current: TransportCategory, category: string) => api.setTransportPriorityForMaterial(category as TransportCategory, 0)
         })

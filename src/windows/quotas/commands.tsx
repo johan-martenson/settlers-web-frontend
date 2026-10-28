@@ -26,6 +26,7 @@ function makeQuotaCommands(player: PlayerInformation): Map<string, GenericComman
 
             cmds.set(`Set ${consumerLabel.toLowerCase()} ${materialName.toLowerCase()} quota`, {
                 type: 'NUMBER',
+                requireCommandPrefix: true,
                 min: 0,
                 max: 10,
                 parameterName: 'quota',
@@ -75,6 +76,7 @@ function makeQuotaCommandsForGameContext<TValue extends string>(player: PlayerIn
 
             commands.set(`Set ${consumerLabel.toLowerCase()} ${materialName.toLowerCase()} quota`, {
                 type: 'NUMBER',
+                requireCommandPrefix: true,
                 min: 0,
                 max: 10,
                 parameterName: 'quota',

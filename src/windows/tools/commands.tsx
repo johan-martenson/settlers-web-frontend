@@ -13,6 +13,7 @@ function makeToolCommands(nation: Nation): Map<string, GenericCommand<object>> {
 
         commands.set(`Set ${name} priority`, {
             type: 'NUMBER',
+            requireCommandPrefix: true,
             min: 0,
             max: 10,
             parameterName: 'priority',

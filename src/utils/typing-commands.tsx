@@ -16,6 +16,7 @@ export type FixedCommand<CommandContext> = BaseCommand<CommandContext> & {
 export type NumberCommand<CommandContext> = BaseCommand<CommandContext> & {
     type: 'NUMBER'
     parameterName?: string
+    requireCommandPrefix?: boolean
     min?: number
     max?: number
     action: (context: CommandContext, value: number) => void
@@ -24,6 +25,7 @@ export type NumberCommand<CommandContext> = BaseCommand<CommandContext> & {
 export type EnumCommand<CommandContext, TValue extends string> = BaseCommand<CommandContext> & {
     type: 'ENUM'
     parameterName?: string
+    requireCommandPrefix?: boolean
     values: readonly TValue[]
     action: (context: CommandContext, value: TValue) => void
 }
@@ -219,7 +221,7 @@ function parseStringCommand(input: string, commandName: string): {
     return bestMatch
 }
 
-function parseNumberCommand(input: string, commandName: string): {
+function parseNumberCommand(input: string, commandName: string, requireCommandPrefix = false): {
     value: number
     score: number
     commandMatchIndexes: number[]
@@ -253,6 +255,10 @@ function parseNumberCommand(input: string, commandName: string): {
                 commandPart = trailingNumberMatch[1]
                 parameterPart = trailingNumberMatch[2]
             }
+        }
+
+        if (requireCommandPrefix && commandPart.length === 0) {
+            continue
         }
 
         const commandMatch = isFuzzyMatch(commandPart, commandName)
@@ -290,7 +296,7 @@ function parseNumberCommand(input: string, commandName: string): {
     return bestMatch
 }
 
-function parseEnumCommand<T extends string>(input: string, commandName: string, values: readonly T[]): {
+function parseEnumCommand<T extends string>(input: string, commandName: string, values: readonly T[], requireCommandPrefix = false): {
     value: T
     score: number
     commandMatchIndexes: number[]
@@ -316,6 +322,10 @@ function parseEnumCommand<T extends string>(input: string, commandName: string, 
 
         if (parameterPart.startsWith(' ')) {
             parameterPart = parameterPart.trimStart()
+        }
+
+        if (requireCommandPrefix && commandPart.length === 0) {
+            continue
         }
 
         const commandMatch = isFuzzyMatch(
@@ -373,7 +383,7 @@ function findMatchingCommands<CommandContext>(
 
         switch (command.type) {
             case 'NUMBER': {
-                const parsed = parseNumberCommand(input, commandName)
+                const parsed = parseNumberCommand(input, commandName, command.requireCommandPrefix)
 
                 if (parsed !== undefined) {
                     const withinMin =
@@ -405,7 +415,8 @@ function findMatchingCommands<CommandContext>(
                 const parsed = parseEnumCommand(
                     input,
                     commandName,
-                    command.values
+                    command.values,
+                    command.requireCommandPrefix
                 )
 
                 if (parsed) {
